@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A little Japanese valley you can walk around in. No 3D models, just three.js.">
+<meta property="og:title" content="Sakura Valley">
+<meta property="og:description" content="A little Japanese valley you can walk around in. No 3D models, just three.js.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://piyushvyas13.github.io/sakura-valley/">
+<meta property="og:image" content="https://piyushvyas13.github.io/sakura-valley/preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>">
+<title>Sakura Valley</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; overflow: hidden; background: #e6c3c4; }
+  body { --ink: #fff8f0; --shade: 60 28 48; color: var(--ink); font: 14px/1.4 "Avenir Next", "Hiragino Sans", "Segoe UI", sans-serif; }
+  #stage canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
+  #veil { position: fixed; inset: 0; background: #e6c3c4; transition: opacity 1.8s ease; pointer-events: none; }
+  .ready #veil { opacity: 0; }
+  .ui { transition: opacity .6s ease; }
+  .bare .ui { opacity: 0; pointer-events: none; }
+  h1 { position: fixed; top: 28px; left: 30px; writing-mode: vertical-rl; font: 400 40px/1 "Hiragino Mincho ProN", "Yu Mincho", serif; letter-spacing: .16em; text-shadow: 0 1px 18px rgb(var(--shade) / .5); pointer-events: none; }
+  nav { position: fixed; inset: auto 0 0; display: flex; justify-content: space-between; align-items: end; gap: 16px 32px; flex-wrap: wrap; padding: 60px 30px 24px; background: linear-gradient(transparent, rgb(var(--shade) / .5)); pointer-events: none; }
+  .set { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; pointer-events: auto; }
+  button { font: inherit; color: inherit; background: none; border: 0; border-radius: 6px; padding: 9px 12px; cursor: pointer; opacity: .82; text-shadow: 0 1px 8px rgb(var(--shade) / .7); transition: opacity .2s, background .2s; }
+  button:hover { opacity: 1; background: rgb(255 255 255 / .14); }
+  button[aria-pressed="true"] { opacity: 1; background: rgb(255 255 255 / .22); }
+  button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; opacity: 1; }
+  #keys { display: none; }
+  .walking #keys { display: block; } .walking #hint { display: none; }
+  #wait { position: fixed; inset: auto 0 18%; text-align: center; text-shadow: 0 1px 10px rgb(var(--shade) / .5); transition: opacity .6s; pointer-events: none; } .ready #wait { opacity: 0; }
+  #touch { display: none; } .thumb { display: none; } nav { transition: opacity .8s; } body:not(.ready) nav, body:not(.ready) #hint { opacity: 0; }
+  @media (pointer: coarse) {
+    .walking #touch { display: block; } .walking [aria-label="Places"] button:not(#walk), .walking .extra { display: none; } .thumb { display: inline; } .keyb, [data-view="sky"] { display: none; } #walk { background: rgb(255 255 255 / .3); opacity: 1; }
+    #stick { position: fixed; left: max(22px, env(safe-area-inset-left)); bottom: calc(104px + env(safe-area-inset-bottom)); width: 132px; height: 132px; border-radius: 50%; background: rgb(255 255 255 / .14); border: 1.5px solid rgb(255 255 255 / .4); touch-action: none; user-select: none; -webkit-user-select: none; }
+    #nub { position: absolute; inset: 36px; border-radius: 50%; background: rgb(255 255 255 / .55); pointer-events: none; }
+    #acts { position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: calc(122px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; } #acts button { width: 72px; height: 50px; border-radius: 25px; background: rgb(255 255 255 / .16); border: 1.5px solid rgb(255 255 255 / .4); opacity: 1; touch-action: manipulation; }
+    nav { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+  }
+  #hint, #keys { position: fixed; right: 30px; top: 30px; max-width: 23em; text-wrap: balance; text-align: right; text-shadow: 0 1px 10px rgb(var(--shade) / .7); transition: opacity 1s; pointer-events: none; }
+  .touched #hint, .touched #keys { opacity: 0; }
+  @media (max-width: 720px) {
+    h1 { font-size: 30px; top: 20px; left: 18px; } #hint, #keys { right: 18px; top: 20px; }
+    nav { padding: 50px 10px 14px; gap: 4px; justify-content: center; } button { padding: 10px 9px; }
+  }
+  @media (prefers-reduced-motion: reduce) { #veil, .ui, button { transition: none; } }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<div id="veil"></div>
+<h1 class="ui" lang="ja" aria-label="Sakura Valley">桜の谷</h1>
+<p id="keys" class="ui"><span class="keyb">W A S D to walk, Shift to run, Space to jump, F to wave. Drag to look, Esc to leave.</span><span class="thumb">Stick to walk, push it all the way to run. Drag to look.</span></p>
+<p id="wait">growing the trees</p>
+<div id="touch" class="ui"><div id="stick" aria-hidden="true"><div id="nub"></div></div><div id="acts"><button id="jump">Jump</button><button id="wave">Wave</button></div></div>
+<script>addEventListener("error", () => { if (!document.body.classList.contains("ready")) document.querySelector("#wait").textContent = "This needs a newer browser with WebGL 2."; });</script>
+<p id="hint" class="ui"><span class="keyb">Drag to look around, scroll to move closer. Click the air for wind, the water for ripples.</span><span class="thumb">Drag to look, pinch to move closer. Tap the water, or press Walk.</span></p>
+<nav class="ui" aria-label="Scene controls">
+  <div class="set" role="group" aria-label="Places">
+    <button id="walk" aria-pressed="false">Walk</button>    <button data-view="valley">Valley</button><button data-view="torii">Torii</button><button data-view="bridge">Bridge</button><button data-view="temple">Temple</button><button data-view="bell">Bell</button><button data-view="koi">Koi</button><button data-view="sky">Above</button>
+  </div>
+  <div class="set" role="group" aria-label="Time of day">
+    <button data-time-btn="dawn">Dawn</button><button data-time-btn="day">Day</button><button data-time-btn="dusk">Dusk</button><button data-time-btn="night">Night</button>
+  </div>
+  <div class="set extra"><button id="bell">Ring the bell</button><button id="sound" aria-pressed="false">Music</button></div>
+</nav>
+<script type="text/plain" id="figure">/*FIGURE*/</script>
+<script type="module">/*BUNDLE*/</script>
+</body>
+</html>

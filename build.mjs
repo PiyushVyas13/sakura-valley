@@ -1,0 +1,10 @@
+import { build } from 'esbuild';
+import { readFileSync, writeFileSync } from 'node:fs';
+const quiet = new Proxy(function () {}, { get: (_, k) => (k === Symbol.toPrimitive ? () => 0 : quiet), set: () => true, apply: () => quiet });
+globalThis.document = { createElement: () => ({ getContext: () => quiet }) };
+const b = await build({ entryPoints: ['src/bake.js'], bundle: true, format: 'esm', platform: 'node', write: false });
+const { bake } = await import('data:text/javascript;base64,' + Buffer.from(b.outputFiles[0].contents).toString('base64')), baked = bake();
+const r = await build({ entryPoints: ['src/main.js'], bundle: true, minify: true, format: 'esm', write: false, target: 'es2022' });
+const js = r.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
+writeFileSync('index.html', readFileSync('src/page.html', 'utf8').replace('/*BUNDLE*/', () => js).replace('/*FIGURE*/', () => baked.data));
+console.log('index.html', (js.length + baked.data.length) / 1024 | 0, 'KB, traveler', baked.count, 'parts', baked.verts, 'points', baked.data.length / 1024 | 0, 'KB');
