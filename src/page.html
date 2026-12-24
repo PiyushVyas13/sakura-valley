@@ -31,32 +31,44 @@
   #keys { display: none; }
   .walking #keys { display: block; } .walking #hint { display: none; }
   #wait { position: fixed; inset: auto 0 18%; text-align: center; text-shadow: 0 1px 10px rgb(var(--shade) / .5); transition: opacity .6s; pointer-events: none; } .ready #wait { opacity: 0; }
-  #touch { display: none; } .thumb { display: none; } nav { transition: opacity .8s; } body:not(.ready) nav, body:not(.ready) #hint { opacity: 0; }
-  @media (pointer: coarse) {
-    .walking #touch { display: block; } .walking [aria-label="Places"] button:not(#walk), .walking .extra { display: none; } .thumb { display: inline; } .keyb, [data-view="sky"] { display: none; } #walk { background: rgb(255 255 255 / .3); opacity: 1; }
-    #stick { position: fixed; left: max(22px, env(safe-area-inset-left)); bottom: calc(104px + env(safe-area-inset-bottom)); width: 132px; height: 132px; border-radius: 50%; background: rgb(255 255 255 / .14); border: 1.5px solid rgb(255 255 255 / .4); touch-action: none; user-select: none; -webkit-user-select: none; }
-    #nub { position: absolute; inset: 36px; border-radius: 50%; background: rgb(255 255 255 / .55); pointer-events: none; }
-    #acts { position: fixed; right: max(20px, env(safe-area-inset-right)); bottom: calc(122px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; } #acts button { width: 72px; height: 50px; border-radius: 25px; background: rgb(255 255 255 / .16); border: 1.5px solid rgb(255 255 255 / .4); opacity: 1; touch-action: manipulation; }
-    nav { padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
-  }
+  .thumb { display: none; } nav { transition: opacity .8s; } body:not(.ready) nav, body:not(.ready) #hint { opacity: 0; }
   #hint, #keys { position: fixed; right: 30px; top: 30px; max-width: 23em; text-wrap: balance; text-align: right; text-shadow: 0 1px 10px rgb(var(--shade) / .7); transition: opacity 1s; pointer-events: none; }
   .touched #hint, .touched #keys { opacity: 0; }
+  #phone { display: none; }
   @media (max-width: 720px) {
     h1 { font-size: 30px; top: 20px; left: 18px; } #hint, #keys { right: 18px; top: 20px; }
     nav { padding: 50px 10px 14px; gap: 4px; justify-content: center; } button { padding: 10px 9px; }
   }
   @media (prefers-reduced-motion: reduce) { #veil, .ui, button { transition: none; } }
+  @media (pointer: coarse) {
+    nav, .keyb { display: none; } .thumb { display: inline; } #phone { display: block; transition: opacity .8s; } body:not(.ready) #phone { opacity: 0; }
+    #phone button { min-width: 48px; height: 48px; padding: 0 16px; border-radius: 24px; background: rgb(var(--shade) / .28); opacity: 1; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    #phone button:active { background: rgb(255 255 255 / .3); }
+    #corner { position: fixed; top: calc(18px + env(safe-area-inset-top)); right: calc(16px + env(safe-area-inset-right)); display: flex; gap: 8px; }
+    #corner svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; } #phone #mute, #phone #leave { padding: 0 14px; } #mute .off { opacity: 1; } #mute[aria-pressed="true"] .off { opacity: 0; }
+    #phone #go { position: fixed; left: 50%; bottom: calc(36px + env(safe-area-inset-bottom)); transform: translateX(-50%); height: 56px; padding: 0 44px; border-radius: 28px; font-size: 18px; background: var(--ink); color: #5a2740; text-shadow: none; }
+    #leave, #touch { display: none; } .walking #leave, .walking #touch { display: block; } .walking #go { display: none; }
+    #stick { position: fixed; left: calc(26px + env(safe-area-inset-left)); bottom: calc(40px + env(safe-area-inset-bottom)); width: 132px; height: 132px; border-radius: 50%; background: rgb(255 255 255 / .14); border: 1.5px solid rgb(255 255 255 / .4); touch-action: none; user-select: none; -webkit-user-select: none; }
+    #nub { position: absolute; inset: 36px; border-radius: 50%; background: rgb(255 255 255 / .55); pointer-events: none; }
+    #acts button { border: 1.5px solid rgb(255 255 255 / .4); } #acts { position: fixed; right: calc(24px + env(safe-area-inset-right)); bottom: calc(50px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; }
+    #hint, #keys { inset: auto 0 calc(110px + env(safe-area-inset-bottom)); max-width: none; text-align: center; } #keys { bottom: calc(196px + env(safe-area-inset-bottom)); }
+  }
+  @media (pointer: coarse) and (max-height: 480px) { h1 { font-size: 22px; } #keys { bottom: 60px; } #hint { bottom: 100px; } }
 </style>
 </head>
 <body>
 <div id="stage"></div>
 <div id="veil"></div>
 <h1 class="ui" lang="ja" aria-label="Sakura Valley">桜の谷</h1>
-<p id="keys" class="ui"><span class="keyb">W A S D to walk, Shift to run, Space to jump, F to wave. Drag to look, Esc to leave.</span><span class="thumb">Stick to walk, push it all the way to run. Drag to look.</span></p>
+<p id="keys" class="ui"><span class="keyb">W A S D to walk, Shift to run, Space to jump, F to wave. Drag to look, Esc to leave.</span><span class="thumb">Push the stick all the way to run</span></p>
 <p id="wait">growing the trees</p>
-<div id="touch" class="ui"><div id="stick" aria-hidden="true"><div id="nub"></div></div><div id="acts"><button id="jump">Jump</button><button id="wave">Wave</button></div></div>
+<div id="phone" class="ui">
+  <div id="corner"><button id="cycle">Dawn</button><button id="mute" aria-label="Music" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path class="off" d="M3 3l18 18"/></svg></button><button id="leave" aria-label="Stop walking"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <button id="go">Walk</button>
+  <div id="touch"><div id="stick" aria-hidden="true"><div id="nub"></div></div><div id="acts"><button id="jump">Jump</button><button id="wave">Wave</button></div></div>
+</div>
 <script>addEventListener("error", () => { if (!document.body.classList.contains("ready")) document.querySelector("#wait").textContent = "This needs a newer browser with WebGL 2."; });</script>
-<p id="hint" class="ui"><span class="keyb">Drag to look around, scroll to move closer. Click the air for wind, the water for ripples.</span><span class="thumb">Drag to look, pinch to move closer. Tap the water, or press Walk.</span></p>
+<p id="hint" class="ui"><span class="keyb">Drag to look around, scroll to move closer. Click the air for wind, the water for ripples.</span><span class="thumb">Drag to look around</span></p>
 <nav class="ui" aria-label="Scene controls">
   <div class="set" role="group" aria-label="Places">
     <button id="walk" aria-pressed="false">Walk</button>    <button data-view="valley">Valley</button><button data-view="torii">Torii</button><button data-view="bridge">Bridge</button><button data-view="temple">Temple</button><button data-view="bell">Bell</button><button data-view="koi">Koi</button><button data-view="sky">Above</button>

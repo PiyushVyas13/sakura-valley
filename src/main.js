@@ -75,6 +75,7 @@ function apply() {
 function setTime(name, instant) {
   timeName = name; document.body.dataset.time = name;
   document.querySelectorAll('[data-time-btn]').forEach(b => b.setAttribute('aria-pressed', b.dataset.timeBtn === name));
+  const label = name[0].toUpperCase() + name.slice(1); $('#cycle').textContent = label; $('#cycle').setAttribute('aria-label', `Time of day: ${label}. Tap to change`);
   to = TIMES[name];
   if (instant || !cur) { cur = clone(to); mixT = 1; apply(); } else { from = clone(cur); mixT = 0; }
 }
@@ -109,7 +110,7 @@ const hero = createTraveler(scene, { sound, koi, puff: a => { gust = Math.min(1,
 const keys = new Set(), walkBtn = $('#walk'), eye = V(0, 0, 0), before = V(0, 0, 0); let walking = false, dragAt = -9, jump = false, zoomK = 1;
 const chest = o => o.set(hero.S.pos.x, hero.S.pos.y + 1.45, hero.S.pos.z);
 function enterWalk(instant) {
-  if (walking) return; walking = true; scene.add(hero.stage); hero.show(true); walkBtn.textContent = LITE ? 'Leave' : 'Walk'; document.body.classList.add('walking'); document.body.classList.remove('touched'); walkBtn.setAttribute('aria-pressed', true); document.activeElement?.blur();
+  if (walking) return; walking = true; scene.add(hero.stage); hero.show(true); document.body.classList.add('walking'); document.body.classList.remove('touched'); walkBtn.setAttribute('aria-pressed', true); document.activeElement?.blur();
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', false));
   controls.enablePan = false; controls.maxPolarAngle = 1.72;
   const t = chest(V(0, 0, 0)), y = hero.S.yaw, p = V(t.x - Math.sin(y) * 5.4, t.y + 1.1, t.z - Math.cos(y) * 5.4);
@@ -118,7 +119,7 @@ function enterWalk(instant) {
   setTimeout(() => document.body.classList.add('touched'), 9000);
 }
 function leaveWalk() {
-  if (!walking) return; walking = false; walkBtn.textContent = 'Walk'; keys.clear(); hero.show(false); shade.restore(); U.uHero.value.w = 0; light.u.uLamps.value[4].w = 0; document.body.classList.remove('walking'); walkBtn.setAttribute('aria-pressed', false);
+  if (!walking) return; walking = false; keys.clear(); hero.show(false); shade.restore(); U.uHero.value.w = 0; light.u.uLamps.value[4].w = 0; document.body.classList.remove('walking'); walkBtn.setAttribute('aria-pressed', false);
   controls.enablePan = true; controls.maxPolarAngle = 1.78; controls.minDistance = 3; controls.maxDistance = 190;
 }
 const MOVE = { KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1], KeyA: [1, 0], ArrowLeft: [1, 0], KeyD: [-1, 0], ArrowRight: [-1, 0] };
@@ -173,7 +174,10 @@ document.querySelectorAll('[data-time-btn]').forEach(b => b.addEventListener('cl
 document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => goTo(b.dataset.view)));
 $('#bell').addEventListener('click', strike);
 const soundBtn = $('#sound');
-soundBtn.addEventListener('click', () => { const on = sound.toggle(); soundBtn.setAttribute('aria-pressed', on); });
+soundBtn.addEventListener('click', () => { const on = sound.toggle(); soundBtn.setAttribute('aria-pressed', on); $('#mute').setAttribute('aria-pressed', on); });
+$('#mute').addEventListener('click', () => soundBtn.click());
+$('#cycle').addEventListener('click', () => { const k = Object.keys(TIMES); setTime(k[(k.indexOf(timeName) + 1) % k.length]); });
+$('#go').addEventListener('click', () => enterWalk()); $('#leave').addEventListener('click', () => goTo('valley'));
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (MOVE[e.code]) { e.preventDefault(); if (!walking) enterWalk(); keys.add(e.code); return; }
